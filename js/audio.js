@@ -14,6 +14,7 @@ function audioInit() {
       master = AC.createGain(); master.gain.value = muted ? 0 : 1; master.connect(AC.destination);
       musicBus = AC.createGain(); musicBus.gain.value = musicOn ? 1 : 0; musicBus.connect(master);
       startDrone();
+      if (typeof samplesLoad === 'function') samplesLoad();
     }
     if (AC.state === 'suspended' && !document.hidden) AC.resume();
   } catch (e) { AC = null; }
@@ -57,35 +58,53 @@ function tone(f0, f1, dur, vol, type, delay) {
 // crunch: lower and duller the deeper you are; an ore adds its chime
 function sndDig(ore, depth, type) {
   const S = CFG.SND, k = Math.min(1, Math.max(0, (depth || 0) / ROWS));
-  noise(0.09, lerp(S.DIG_F_TOP, S.DIG_F_BOTTOM, k) * rnd(0.85, 1.15), S.DIG_VOL);
-  tone(lerp(S.DIG_THUD_TOP, S.DIG_THUD_BOTTOM, k) * rnd(0.9, 1.1), 40, 0.08, S.DIG_VOL * 0.5, 'sine');
+  if (!playSample('dig', rnd(0.85, 1.15) * (1 - 0.3 * k), 0.55)) {
+    noise(0.09, lerp(S.DIG_F_TOP, S.DIG_F_BOTTOM, k) * rnd(0.85, 1.15), S.DIG_VOL);
+    tone(lerp(S.DIG_THUD_TOP, S.DIG_THUD_BOTTOM, k) * rnd(0.9, 1.1), 40, 0.08, S.DIG_VOL * 0.5, 'sine');
+  }
   if (ore) sndOre(type - T_ORE);
 }
 // chime: pitch rises with the ore value (log scale over ORE_OCTAVES)
 function sndOre(i) {
+  // recorded coin sounds: coal and copper share the small one at two pitches, then silver, gold, crystal each step up
+  const SM = [['ore1', 0.9], ['ore1', 1.1], ['ore2', 1], ['ore3', 1], ['ore4', 1.15]][i] || ['ore1', 1];
+  if (playSample(SM[0], SM[1], 0.5)) return;
   const S = CFG.SND, vals = CFG.ORES.map(o => o.value), lo = Math.min(...vals), hi = Math.max(...vals);
   const k = Math.log(CFG.ORES[i].value / lo) / Math.log(hi / lo), f = S.ORE_BASE * Math.pow(2, k * S.ORE_OCTAVES);
   tone(f, f, 0.22, S.ORE_VOL, 'triangle');
   tone(f * 1.5, f * 1.5, 0.28, S.ORE_VOL * 0.7, 'sine', 0.07);
   if (k > 0.5) tone(f * 2, f * 2, 0.3, S.ORE_VOL * 0.4, 'sine', 0.14);
 }
-function sndSell(pitch) { [523, 659, 784, 1047].forEach((f, i) => tone(f * (pitch || 1), f * (pitch || 1), 0.12, 0.18, 'square', i * 0.07)); }
+function sndSell(pitch) { if (playSample('sell', pitch || 1, 0.6)) return; [523, 659, 784, 1047].forEach((f, i) => tone(f * (pitch || 1), f * (pitch || 1), 0.12, 0.18, 'square', i * 0.07)); }
 function sndUpgrade() {
+  if (playSample('upgrade', 1, 0.55)) return;
   const v = CFG.SND.UP_VOL;
   tone(240, 1000, 0.34, v, 'sawtooth');
   [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.14, v, 'square', 0.1 + i * 0.07));
   tone(1568, 1568, 0.4, v * 0.8, 'triangle', 0.5);
 }
-function sndExplosion() { noise(0.8, 500, 1.0); tone(120, 30, 0.6, 0.6, 'sine'); }
+function sndRecord() { playSample('record', 1, 0.55); }
+function sndTap() { playSample('tap', 1, 0.5); }
+function sndError() { playSample('error', 1, 0.5); }
+// kind: 'gas' (big bang), 'magma' (soft rumble), 'cave' (hit on the hull)
+function sndExplosion(kind) {
+  if (playSample(kind === 'magma' ? 'rumble' : kind === 'cave' ? 'hit' : 'boom', 1, 0.65)) return;
+  noise(0.8, 500, 1.0); tone(120, 30, 0.6, 0.6, 'sine'); }
 
 // called every frame from draw(): depth drone and low-fuel beep
 function audioTick() {
   if (!AC || !drone) return;
   const S = CFG.SND, t = AC.currentTime, depth = G.drill.y + 1;
   const low = G.fuel / fuelMax() < CFG.LOW_FUEL_FRAC && G.drill.ty >= 0;
-  if (low && !muted) { if (t >= beepAt) { tone(S.BEEP_FREQ, S.BEEP_FREQ, 0.09, S.BEEP_VOL, 'sine'); beepAt = t + S.BEEP_EVERY; } }
+  if (low && !muted) {
+    if (t >= beepAt) {                      // quiet and sparse: every 5 s below 15%, 3 s below 10%, 1.8 s below 5% (the first version was too nagging)
+      const fr = G.fuel / fuelMax(), tier = fr < 0.05 ? 2 : fr < 0.10 ? 1 : 0;
+      if (!playSample('alarm', 1 + 0.08 * tier, [0.16, 0.22, 0.3][tier])) tone(S.BEEP_FREQ, S.BEEP_FREQ, 0.09, S.BEEP_VOL * 0.6, 'sine');
+      beepAt = t + [5, 3, 1.8][tier];
+    }
+  }
   else beepAt = 0;
-  if (musicOn && !muted && !document.hidden) musicTick(t, depth);
+  if (musicOn && !muted && !document.hidden && !smpMusic) musicTick(t, depth);
   // mine ambience: a rare one-shot (drip, pebbles, creak, distant rumble) every few seconds underground
   const under = G.drill.ty >= 0;
   if (under && depth > S.AMB_FROM) { if (!ambAt) ambAt = t + rnd(S.AMB_MIN, S.AMB_MAX); else if (t >= ambAt) { sndAmbience(depth); ambAt = t + rnd(S.AMB_MIN, S.AMB_MAX); } }
