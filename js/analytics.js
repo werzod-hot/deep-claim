@@ -55,3 +55,28 @@ const GC = (() => {
     if (name === 'daily') GC.send('daily-streak-' + d.streak);
   });
 })();
+
+// First-minute funnel (6.12.2026): where do new players drop before the first sale?
+// Counts each step once per player (stored in the same meta record). It only reads the game state, it changes no gameplay.
+(function trackFunnel() {
+  const KEY = 'deepclaim.funnel.v1';
+  let done; try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { done = {}; }
+  const mark = name => { if (done[name]) return; done[name] = 1; GC.send('f-' + name); try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} };
+  const t0 = Date.now();
+  window.addEventListener('pointerdown', () => mark('1-touch'), { once: true, capture: true });
+  setInterval(() => {
+    try {
+      if (typeof G === 'undefined' || !G) return;
+      const secs = (Date.now() - t0) / 1000;
+      if (G.dug >= 1) mark('2-dig1');
+      if (G.dug >= 5) mark('3-dig5');
+      if (G.cargo && G.cargo.length >= 1) mark('4-first-ore');
+      if (G.cargo && G.cargo.length >= 4) mark('5-cargo4');
+      if (G.cargo && G.cargo.length >= 8) mark('6-cargo-full');
+      if (G.sold) mark('8-sold');
+      if (secs >= 60) mark('9-alive-60s');
+      if (secs >= 180) mark('9-alive-180s');
+    } catch (e) { /* never break the game */ }
+  }, 700);
+  onEvent(name => { if (name === 'surface' && typeof G !== 'undefined' && G.dug > 0) mark('7-back-up'); });
+})();
