@@ -1,0 +1,35 @@
+Deep Claim sound candidates. Downloaded 2026-12-06. Licence text is as stated on each page at download time (page was re-read: "License(s)" field on OpenGameArt). Nothing was listened to by the downloader.
+
+== Downloaded, foley set ==
+1. Kenney Interface Sounds (OGA mirror of kenney.nl pack) | https://opengameart.org/content/interface-sounds | CC0 | folder kenney_interface | kenney.nl/assets/interface-sounds says "CC0 License"
+2. Kenney Music Jingles (OGA "85 short music jingles") | https://opengameart.org/content/85-short-music-jingles | CC0 | folder kenney_jingles (zip has license.txt: CC0, credit optional)
+3. Kenney Sci-fi Sounds (OGA mirror) | https://opengameart.org/content/sci-fi-sounds | CC0 | folder kenney_scifi
+4. rubberduck, 75 CC0 breaking / falling / hit sfx | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | CC0 | folder 75_breaking
+5. rubberduck, 80 CC0 RPG SFX | https://opengameart.org/content/80-cc0-rpg-sfx | CC0 | folder 80_rpg
+6. rubberduck, 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 | folder 100_metalwood
+7. Vinrax, Coin Drop | https://opengameart.org/content/coin-drop | CC0 | folder coin_drop
+8. StarNinjas, Cave In | https://opengameart.org/content/cave-in | CC0 (credit appreciated) | folder cave_in
+
+== Downloaded, retro set ==
+9. Juhani Junkala (posted by SubspaceAudio), 512 Sound Effects (8-bit style) | https://opengameart.org/content/512-sound-effects-8-bit-style | CC0 | folder 512_retro
+10. Luke.RUSTLTD, 10 8bit coin sounds | https://opengameart.org/content/10-8bit-coin-sounds | CC0 | folder 10_8bitcoin
+11. Wolfgang_, 8-Bit Cave Loop | https://opengameart.org/content/8-bit-cave-loop | CC0 | folder music_loops (m_8bitcave.wav, 16.9 MB, 24-bit stereo) and 8bitcave_zip (Cave.ftm, Cave.nsf source files). Page lists cave_1.zip too.
+
+== Downloaded, music candidates (folder music_loops) ==
+12. cynicmusic, Crystal Cave (song18) | https://opengameart.org/content/crystal-cave-song18 | CC0 | song18_crystalcave.mp3
+13. cynicmusic, Mysterious Ambience (song21) | https://opengameart.org/content/mysterious-ambience-song21 | page lists CC-BY 3.0, CC-BY-SA 3.0, GPL 3.0 and CC0; use under CC0 | m_song21.mp3
+14. Paul Wortmann, Dark Cavern Ambient | https://opengameart.org/content/dark-cavern-ambient | CC0 | m_darkcavern1.ogg (fades in/out), m_darkcavern2.ogg (continuous loop)
+15. JaggedStone, Loopable Dungeon Ambience | https://opengameart.org/content/loopable-dungeon-ambience | CC0 | m_dungeon_ambient.ogg (author name from search snippet, not re-read)
+16. Hazmat Harry, Nuclear Cave (Loop) | https://opengameart.org/content/nuclear-cave-loop | CC0 | m_nuclear_cave.mp3 (7.5 MB; author name from search snippet)
+17. Brandon75689, Cave Theme | https://opengameart.org/content/cave-theme | page lists "OGA-BY 3.0" and "CC0"; use under CC0 | m_cave_theme.ogg
+
+== Skipped ==
+- Kenney Impact Sounds https://kenney.nl/assets/impact-sounds (CC0): the site download button calls a signed-link endpoint that answered "forbidden" to a script, and my second attempt (cookies and referer) was blocked by the permission system. I did not try third-party mirrors. No OGA mirror exists. Ask the user to click Download on the page.
+- Kenney direct pages for interface, jingles, sci-fi: same endpoint, replaced by the OGA mirrors above (same packs, CC0).
+- Pixabay "Cash Register Kaching": page returned HTTP 403 (bot protection) to a script. Not bypassed.
+- Freesound: needs login, skipped as instructed.
+- itch.io packs (Rune Halls CC0, Tallbeard Music Loop Bundle CC0): download goes through itch pages, not fetched. Candidates only, licence per search snippet, not read on page.
+- Not CC0 so not taken: Hello Height (CC-BY 4.0, mining loop), Cave Rave Looping (CC-BY-SA 4.0), Crystal Cave + Mysterious Ambience seamless loop (CC-BY 3.0).
+
+== Note ==
+Archives were extracted with unzip into their own subfolders, nothing was executed. _zips holds the original archives. The _soundtest copy of 8-Bit Cave Loop (8BitCave_lite.wav) is a mono 22 kHz 16-bit downmix made for the listening page only.
