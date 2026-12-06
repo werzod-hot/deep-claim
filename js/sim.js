@@ -11,7 +11,7 @@ function shopRects() {
 }
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 function tap(x, y) {
-  if (G.ffShown && inRect(ffRect(), x, y)) return ffStart();   // a tap (not a slide) on FAST CLIMB
+  if (G.ffShown && inRect(ffRect(), x, y)) { sndTap(); return ffStart(); }   // a tap (not a slide) on FAST CLIMB
   if (!atSurface()) return;
   const s = shopRects();
   if (inRect(s.sell, x, y)) return sellCargo();
@@ -38,7 +38,7 @@ function sellCargo() {
 }
 function buyUpgrade(k, r) {
   const c = upCost(k);
-  if (G.money < c) { floatText('NEED $' + c, r.x + r.w / 2, r.y, '#ff6a5a', 16 * U, 0.9); return; }
+  if (G.money < c) { floatText('NEED $' + c, r.x + r.w / 2, r.y, '#ff6a5a', 16 * U, 0.9); sndError(); return; }
   G.money -= c; G.lv[k]++;
   emit('upgrade', { k, lv: G.lv[k] + 1 });
   if (k === 'fuel') G.fuel = fuelMax();
@@ -101,7 +101,7 @@ function finishMove(m) {
     G.record = depth; emit('record', { depth });
     if (depth >= G.nextRecord) {
       G.nextRecord = Math.floor(depth / CFG.RECORD_STEP) * CFG.RECORD_STEP + CFG.RECORD_STEP;
-      banner('NEW DEPTH RECORD  ' + depth, '#ffffff'); flash('#ffffff', 0.25);
+      banner('NEW DEPTH RECORD  ' + depth, '#ffffff'); flash('#ffffff', 0.25); sndRecord();
     }
   }
   if (d.ty === -1 && wasBelow) arriveSurface();
@@ -135,7 +135,7 @@ function explode(x, y) {
     if (t !== T_EMPTY && t < T_ORE) setTile(xx, yy, T_EMPTY);
   }
   const n = loseCargo(CFG.GAS_CARGO_LOSS);
-  shake(CFG.SHAKE_EXPLOSION); flash('#ff8a2a', 0.7); sndExplosion();
+  shake(CFG.SHAKE_EXPLOSION); flash('#ff8a2a', 0.7); sndExplosion('gas');
   burst(x + 0.5, y + 0.5, 70, '#ff9a2a', 12, 1.1, 0.26); burst(x + 0.5, y + 0.5, 40, '#fff0a0', 8, 0.7, 0.18);
   burst(x + 0.5, y + 0.5, 30, '#444', 6, 1.5, 0.3);
   banner('GAS POCKET!', '#ff8a2a');
@@ -144,7 +144,7 @@ function explode(x, y) {
 function burn(x, y) {
   const n = loseCargo(CFG.MAGMA_CARGO_LOSS, false, 'magma'), fl = Math.round(CFG.MAGMA_FUEL_LOSS * hullMult());
   G.fuel = Math.max(0, G.fuel - fl);
-  shake(CFG.SHAKE_EXPLOSION * 0.7); flash('#ff4a10', 0.6); sndExplosion();
+  shake(CFG.SHAKE_EXPLOSION * 0.7); flash('#ff4a10', 0.6); sndExplosion('magma');
   burst(x + 0.5, y + 0.5, 60, '#ff6a1a', 10, 1.0, 0.24); burst(x + 0.5, y + 0.5, 30, '#ffd24a', 7, 0.7, 0.16);
   banner('MAGMA!', '#ff6a1a');
   floatText((n ? '-' + n + ' CARGO  ' : '') + '-' + fl + ' FUEL', (x + 0.5) * TS, (y - G.camY) * TS, '#ff5a4a', 20 * U, 1.6);
@@ -171,7 +171,7 @@ function updateRocks(dt) {
     if (Math.abs(d.x - r.x) < 0.5 && r.y >= d.y - 0.8 && r.y <= d.y + 0.5) {       // hit the drill
       const n = loseCargo(CFG.CAVE_CARGO_LOSS, false, 'cave');
       const fl = Math.round(CFG.CAVE_FUEL_LOSS * hullMult()); G.fuel = Math.max(0, G.fuel - fl);
-      shake(CFG.SHAKE_ROCK); flash('#ff3a2a', 0.5); sndExplosion();
+      shake(CFG.SHAKE_ROCK); flash('#ff3a2a', 0.5); sndExplosion('cave');
       burst(r.x + 0.5, d.y, 40, '#8a8a92', 9, 1.0, 0.24);
       banner('CAVE-IN!', '#ff5a4a');
       floatText((n ? '-' + n + ' CARGO  ' : '') + '-' + fl + ' FUEL', (r.x + 0.5) * TS, (d.y - G.camY) * TS, '#ff5a4a', 20 * U, 1.6);
