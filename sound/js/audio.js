@@ -97,10 +97,10 @@ function audioTick() {
   const S = CFG.SND, t = AC.currentTime, depth = G.drill.y + 1;
   const low = G.fuel / fuelMax() < CFG.LOW_FUEL_FRAC && G.drill.ty >= 0;
   if (low && !muted) {
-    if (t >= beepAt) {                      // the alarm gets faster below 10% and 5% fuel
-      const fr = G.fuel / fuelMax(), rate = fr < 0.05 ? 1.3 : fr < 0.10 ? 1.15 : 1;
-      if (!playSample('alarm', rate, 0.4)) tone(S.BEEP_FREQ, S.BEEP_FREQ, 0.09, S.BEEP_VOL, 'sine');
-      beepAt = t + (SMP.alarm ? SMP.alarm.duration / rate + 0.15 : S.BEEP_EVERY);
+    if (t >= beepAt) {                      // quiet and sparse: every 5 s below 15%, 3 s below 10%, 1.8 s below 5% (the first version was too nagging)
+      const fr = G.fuel / fuelMax(), tier = fr < 0.05 ? 2 : fr < 0.10 ? 1 : 0;
+      if (!playSample('alarm', 1 + 0.08 * tier, [0.16, 0.22, 0.3][tier])) tone(S.BEEP_FREQ, S.BEEP_FREQ, 0.09, S.BEEP_VOL * 0.6, 'sine');
+      beepAt = t + [5, 3, 1.8][tier];
     }
   }
   else beepAt = 0;
